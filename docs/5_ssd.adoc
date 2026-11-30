@@ -303,7 +303,7 @@ Key characteristics of terminal connectors are:
 ----
 classDiagram
     direction LR
-     class ABaseTerminal["ssc:ABaseterminal"] {
+     class ABaseElement["ssc:ABaseElement"] {
         +String description
         +String id
     }
@@ -322,7 +322,7 @@ classDiagram
         + Real systemInnerX, systemInnerY
     }
 
-    TerminalConnector <|-- ABaseTerminal
+    TerminalConnector <|-- ABaseElement
     TerminalConnector *-- "0..n" TerminalMember
     TerminalConnector *-- "0..1" ConnectorGeometry
 ----
