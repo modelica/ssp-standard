@@ -8,6 +8,7 @@
         <ssd:Elements>
             <ssd:Component name="MyComponent">
                 <ssd:TerminalConnectors>
+                    <ssd:TerminalConnector name="a"/>
                     <ssd:TerminalConnector name="myconn" definition="Simple">
                         <ssd:Mapping memberName="foo" connectorName="myconn.foo"/>
                         <ssd:Mapping memberName="bar" connectorName="myconn.bar"/>

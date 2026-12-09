@@ -803,7 +803,7 @@
                 <xs:complexType>
                     <xs:sequence>
                         <xs:element name="TerminalDefinition" type="ssd:TTerminalDefinition" minOccurs="0"/>
-                        <xs:element name="Mapping" maxOccurs="unbounded">
+                        <xs:element name="Mapping" minOccurs="0" maxOccurs="unbounded">
                             <xs:annotation>
                                 <xs:documentation xml:lang="en">
                                     This element maps a member of the terminal definition to a
@@ -818,6 +818,7 @@
                                 <xs:attribute name="connectorName" type="xs:string" use="required"/>
                             </xs:complexType>
                         </xs:element>
+                        <xs:element name="Annotations" minOccurs="0" type="ssc:TAnnotations"/>
                     </xs:sequence>
                     <xs:attributeGroup ref="ssc:ABaseElement"/>
                     <xs:attribute name="name" type="xs:string" use="required">
