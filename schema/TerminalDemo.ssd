@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ssd:SystemStructureDescription xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://ssp-standard.org/SSP1/SystemStructureDescription SystemStructureDescription11.xsd"
+    xmlns:ssd="http://ssp-standard.org/SSP1/SystemStructureDescription"
+    xmlns:ssc="http://ssp-standard.org/SSP1/SystemStructureCommon"
+    name="Demo" version="2.0">
+    <ssd:System name="root">
+        <ssd:Elements>
+            <ssd:Component name="MyComponent">
+                <ssd:TerminalConnectors>
+                    <ssd:TerminalConnector name="myconn" definition="Simple">
+                        <ssd:Mapping memberName="foo" connectorName="myconn.foo"/>
+                        <ssd:Mapping memberName="bar" connectorName="myconn.bar"/>
+                    </ssd:TerminalConnector>
+                    <ssd:TerminalConnector name="mynested" definition="Nested">
+                        <ssd:Mapping memberName="bazzle.foo" connectorName="mynested.bazzle.foo"/>
+                        <ssd:Mapping memberName="bazzle.bar" connectorName="mynested.bazzle.bar"/>
+                        <ssd:Mapping memberName="bargle.foo" connectorName="mynested.bargle.foo"/>
+                        <ssd:Mapping memberName="bazzle.bar" connectorName="mynested.bargle.bar"/>
+                    </ssd:TerminalConnector>
+                    <ssd:TerminalConnector name="myc" definition="NestedInline">
+                        <ssd:Mapping memberName="inner.a" connectorName="a"/>
+                        <ssd:Mapping memberName="inner.b" connectorName="b"/>
+                        <ssd:Mapping memberName="inner2.c" connectorName="c"/>
+                        <ssd:Mapping memberName="inner2.d" connectorName="d"/>
+                    </ssd:TerminalConnector>
+                </ssd:TerminalConnectors>
+            </ssd:Component>
+        </ssd:Elements>
+    </ssd:System>
+    <ssd:TerminalDefinitions>
+        <ssd:TerminalDefinition name="Simple">
+            <ssd:Member name="foo" kind="parameter"><ssc:Float64/></ssd:Member>
+            <ssd:Member name="bar" kind="input"/>
+        </ssd:TerminalDefinition>
+        <ssd:TerminalDefinition name="Nested">
+            <ssd:TerminalMember name="bazzle" definition="Simple"/>
+            <ssd:TerminalMember name="bargle" definition="Simple"/>
+        </ssd:TerminalDefinition>
+        <ssd:TerminalDefinition name="NestedInline">
+            <ssd:TerminalMember name="inner">
+                <ssd:TerminalDefinition name="innerType">
+                    <ssd:Member name="a" kind="output"><ssc:Float64/></ssd:Member>
+                    <ssd:Member name="b" kind="output"><ssc:Float64/></ssd:Member>
+                </ssd:TerminalDefinition>
+            </ssd:TerminalMember>
+            <ssd:TerminalMember name="inner2">
+                <ssd:TerminalDefinition name="inner2Type">
+                    <ssd:Member name="c" kind="output"><ssc:Float64/></ssd:Member>
+                    <ssd:Member name="d" kind="output"><ssc:Float64/></ssd:Member>
+                </ssd:TerminalDefinition>
+            </ssd:TerminalMember>
+        </ssd:TerminalDefinition>
+    </ssd:TerminalDefinitions>
+</ssd:SystemStructureDescription>

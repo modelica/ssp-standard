@@ -57,6 +57,7 @@
         <xs:complexType>
             <xs:sequence>
                 <xs:element name="System" type="ssd:TSystem"/>
+                <xs:element name="TerminalDefinitions" minOccurs="0" type="ssd:TTerminalDefinitions"/>
                 <xs:element name="Enumerations" minOccurs="0" type="ssc:TEnumerations"/>
                 <xs:element name="Units" minOccurs="0" type="ssc:TUnits"/>
                 <xs:element name="DefaultExperiment" minOccurs="0" type="ssd:TDefaultExperiment"/>
@@ -113,6 +114,15 @@
                         component implementation.  Only those connectors must
                         be present which are referenced in connections inside
                         the SSD.
+                    </xs:documentation>
+                </xs:annotation>
+            </xs:element>
+            <xs:element name="TerminalConnectors" minOccurs="0" type="ssd:TTerminalConnectors">
+                <xs:annotation>
+                    <xs:documentation xml:lang="en">
+                        The set of terminal connectors of this element, which
+                        represent the terminal-based interface of the element
+                        to the outside world.
                     </xs:documentation>
                 </xs:annotation>
             </xs:element>
@@ -787,6 +797,56 @@
         </xs:sequence>
     </xs:complexType>
 
+    <xs:complexType name="TTerminalConnectors">
+        <xs:sequence>
+            <xs:element name="TerminalConnector" maxOccurs="unbounded">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="TerminalDefinition" type="ssd:TTerminalDefinition" minOccurs="0"/>
+                        <xs:element name="Mapping" maxOccurs="unbounded">
+                            <xs:annotation>
+                                <xs:documentation xml:lang="en">
+                                    This element maps a member of the terminal definition to a
+                                    connector of the underlying element. Note that for components,
+                                    it is permissible to map a member to a connector that is implicitly
+                                    defined by the underlying component implementation, rather than to
+                                    an explicitly defined connector in the system structure description.
+                                </xs:documentation>
+                            </xs:annotation>
+                            <xs:complexType>
+                                <xs:attribute name="memberName" type="xs:string" use="required"/>
+                                <xs:attribute name="connectorName" type="xs:string" use="required"/>
+                            </xs:complexType>
+                        </xs:element>
+                    </xs:sequence>
+                    <xs:attributeGroup ref="ssc:ABaseElement"/>
+                    <xs:attribute name="name" type="xs:string" use="required">
+                        <xs:annotation>
+                            <xs:documentation xml:lang="en">
+                                This attribute gives the terminal connector a name, which
+                                MUST be unique within the component or system.
+                            </xs:documentation>
+                        </xs:annotation>
+                    </xs:attribute>
+                    <xs:attribute name="definition" type="xs:string">
+                        <xs:annotation>
+                            <xs:documentation xml:lang="en">
+                                This attribute specifies the terminal definition of the given
+                                terminal connector, which MUST reference a terminal definition
+                                at file level.
+
+                                If this attribute is omitted, a terminal definition MUST either be
+                                provided inline as a TerminalDefinition child element, or for
+                                components a terminal of the same name MUST be defined by the
+                                underlying component implementation.
+                            </xs:documentation>
+                        </xs:annotation>
+                    </xs:attribute>
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+    </xs:complexType>
+
     <xs:complexType name="TParameterBindings">
         <xs:sequence maxOccurs="unbounded">
             <xs:element name="ParameterBinding">
@@ -1019,6 +1079,193 @@
         <xs:attribute name="stopTime" type="xs:double" use="optional">
             <xs:annotation>
                 <xs:documentation xml:lang="en">Default stop time of simulation</xs:documentation>
+            </xs:annotation>
+        </xs:attribute>
+    </xs:complexType>
+
+    <xs:complexType name="TTerminalDefinitions">
+        <xs:annotation>
+            <xs:documentation xml:lang="en">
+                This type defines the terminal definitions used inside the system definition.
+            </xs:documentation>
+        </xs:annotation>
+        <xs:sequence>
+            <xs:element name="TerminalDefinition" type="ssd:TTerminalDefinition" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="TTerminalDefinition">
+        <xs:sequence>
+            <xs:element name="Member" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:group ref="ssc:GTypeChoice" minOccurs="0">
+                            <xs:annotation>
+                                <xs:documentation xml:lang="en">
+                                    This element gives the type of the connector.
+
+                                    If a type is not supplied, the type is determined through
+                                    default mechanisms: For FMU components, the type of the
+                                    underlying variable would be used, for systems the types
+                                    of connected underlying connectors could be used if unambiguous.
+                                    If a type cannot be deduced unambinguously, the user should
+                                    be informed of this error. Equally, if the type of the connector
+                                    differs from the type of the underlying FMU variable this
+                                    constitutes an error.
+                                </xs:documentation>
+                            </xs:annotation>
+                        </xs:group>
+                        <xs:group ref="ssc:GDimensions">
+                            <xs:annotation>
+                                <xs:documentation xml:lang="en">
+                                    This optional sequence of elements specifies the dimensions of an
+                                    array connector.  If no dimension elements are present in a
+                                    connector, it is a scalar connector. The number of dimension
+                                    elements in a connector providesthe dimensionality of the array.
+                                </xs:documentation>
+                            </xs:annotation>
+                        </xs:group>
+                        <xs:element name="Clock" minOccurs="0" maxOccurs="unbounded">
+                            <xs:annotation>
+                                <xs:documentation xml:lang="en">
+                                    This element associates the connector to a clock of the
+                                    given name, which must be defined on the given element.
+                                </xs:documentation>
+                            </xs:annotation>
+                            <xs:complexType>
+                                <xs:attribute name="name" type="xs:string" use="required"/>
+                            </xs:complexType>
+                        </xs:element>
+                        <xs:element name="Annotations" minOccurs="0" type="ssc:TAnnotations"/>
+                    </xs:sequence>
+                    <xs:attributeGroup ref="ssc:ABaseElement"/>
+                    <xs:attribute name="name" type="xs:string" use="required">
+                        <xs:annotation>
+                            <xs:documentation xml:lang="en">
+                                This attribute gives the member a name, which
+                                shall be unique within the terminal definition
+                                at the current level.
+                            </xs:documentation>
+                        </xs:annotation>
+                    </xs:attribute>
+                    <xs:attribute name="kind" use="required">
+                        <xs:annotation>
+                            <xs:documentation xml:lang="en">
+                                This attribute specifies the kind of the given connector, which
+                                indicates whether the connector is an input, an output, both
+                                (inout), unspecified, a local variable, a constant, a parameter,
+                                a calculated parameter (i.e. a parameter that is calculated by the
+                                component during initialization), or a structural parameter (i.e.
+                                a parameter that can be set during (re-)configuration mode).
+
+                                For components this must match the related kind of the underlying
+                                component implementation. For referenced FMUs it must match the
+                                combination of variability and causality:
+
+                                For FMI 2.0 and 3.0 this means that the causality of the variable
+                                must match the kind of the connector (with the kind inout not being
+                                valid for either FMI 3.0, 2.0, or 1.0).
+
+                                For FMI 1.0 this means that for connectors of kind input or output
+                                the causality of the variable must be input or output and the
+                                variability of the variable must be discrete or continuous (for
+                                outputs also constant and parameter are allowable).  For connectors
+                                of kind parameter the causality of the FMI 1.0 variable must be
+                                input or internal and the variability must be parameter.  For
+                                connectors of kind calculatedParameter the causality of the FMI 1.0
+                                variable must be output and the variability must be parameter. For
+                                connectors of kind constant the causality of the FMI 1.0 variable
+                                must be output and the variability must be constant.
+
+                                Connectors of kind `local` are used to define variables of the
+                                model element. Such a variable is not intended to be used for
+                                connections. However, if it is connected, the semantics are same as
+                                for an `output`.
+
+                                For SignalDictionaryReferences, the kind of a given connector can
+                                additionally be 'inout', which indicates that the semantics of the
+                                connector are derived from the connections going to the connector.
+                                This can be used for example to allow a connector to function as
+                                both an input and output within the same SignalDictionaryReference.
+
+                                Connectors of kind `unspecified` are used to define connectors for
+                                which the flow of information is either not yet specified, or is
+                                determined at runtime, for example for acausal connections of
+                                Modelica models. Such connectors can be connected to any other
+                                connector under the rules of the underlying modeling language.
+                            </xs:documentation>
+                        </xs:annotation>
+                        <xs:simpleType>
+                            <xs:restriction base="xs:string">
+                                <xs:enumeration value="input"/>
+                                <xs:enumeration value="output"/>
+                                <xs:enumeration value="parameter"/>
+                                <xs:enumeration value="calculatedParameter"/>
+                                <xs:enumeration value="structuralParameter"/>
+                                <xs:enumeration value="constant"/>
+                                <xs:enumeration value="local"/>
+                                <xs:enumeration value="inout"/>
+                                <xs:enumeration value="unspecified"/>
+                            </xs:restriction>
+                        </xs:simpleType>
+                    </xs:attribute>
+                    <xs:attribute name="memberKind" type="xs:string">
+                        <xs:annotation>
+                            <xs:documentation xml:lang="en">
+                                This attribute specifies the kind of the member.
+                            </xs:documentation>
+                        </xs:annotation>
+                    </xs:attribute>
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="TerminalMember" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="TerminalDefinition" type="ssd:TTerminalDefinition" minOccurs="0"/>
+                    </xs:sequence>
+                    <xs:attributeGroup ref="ssc:ABaseElement"/>
+                    <xs:attribute name="name" type="xs:string" use="required">
+                        <xs:annotation>
+                            <xs:documentation xml:lang="en">
+                                This attribute gives the terminal member a name, which
+                                MUST be unique within current terminal member level.
+                            </xs:documentation>
+                        </xs:annotation>
+                    </xs:attribute>
+                    <xs:attribute name="definition" type="xs:string">
+                        <xs:annotation>
+                            <xs:documentation xml:lang="en">
+                                This attribute specifies the terminal definition of the given
+                                terminal member, which MUST reference a terminal definition
+                                at file level.
+
+                                If this attribute is omitted, a terminal definition MUST be
+                                provided inline as a TerminalDefinition child element.
+                            </xs:documentation>
+                        </xs:annotation>
+                    </xs:attribute>
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="Annotations" minOccurs="0" type="ssc:TAnnotations"/>
+        </xs:sequence>
+        <xs:attributeGroup ref="ssc:ABaseElement"/>
+        <xs:attribute name="name" type="xs:string" use="required">
+            <xs:annotation>
+                <xs:documentation xml:lang="en">Name of the terminal definition</xs:documentation>
+            </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="matchingRule" type="xs:string">
+            <xs:annotation>
+                <xs:documentation xml:lang="en">
+                    This attribute specifies the matching rule for the terminal definition.
+                </xs:documentation>
+            </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="terminalKind" type="xs:string">
+            <xs:annotation>
+                <xs:documentation xml:lang="en">
+                    This attribute specifies the kind of the terminal.
+                </xs:documentation>
             </xs:annotation>
         </xs:attribute>
     </xs:complexType>
