@@ -169,6 +169,9 @@ The following XML child elements are specified for the Unit element:
 
 |BaseUnit
 |Required element defining the base unit of the given unit in SI units, see below.
+
+|DisplayUnit
+|Optional element(s) defining one or more display units for this unit, see below.
 |===
 
 ===== BaseUnit
@@ -211,6 +214,33 @@ image:images/SystemStructureCommon_BaseUnit.svg[image]
 
 |offset
 |Optional attribute specifying an optional offset, defaults to 0.
+|===
+
+===== DisplayUnit
+
+This optional element defines a display unit for the enclosing unit.
+Multiple DisplayUnit elements may be specified.
+This is aligned with the specification of display units in section 2.4.3 of the FMI 3.0 standard <<FMI30>>.
+
+image:images/SystemStructureCommon_DisplayUnit.svg[image]
+
+[cols="1,4"]
+|===
+|Attribute |Description
+
+|name
+|This required attribute provides a name for the display unit, which must be unique within the set of display units of the enclosing unit definition.
+
+|factor
+|This optional attribute specifies the factor to convert from the unit to the display unit, defaults to 1.
+
+|offset
+|This optional attribute specifies the additive offset to convert from the unit to the display unit, defaults to 0.
+
+|inverse
+|This optional boolean attribute specifies whether the conversion uses an inverse factor, defaults to false.
+If false: latexmath:[\mathit{displayValue} = \mathit{factor} \cdot \mathit{value} + \mathit{offset}]. +
+If true: latexmath:[\mathit{displayValue} = \dfrac{\mathit{factor}}{\mathit{value}} + \mathit{offset}].
 |===
 
 === XML Element Groups
