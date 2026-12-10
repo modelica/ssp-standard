@@ -65,6 +65,8 @@ See <<ParameterBindings>> for the semantic defintion of parameter bindings.
 
 image:images/SystemStructureParameterValues_Parameter.svg[image]
 
+The diagram shows the parameter value and dimensions; the additional child elements are described below.
+
 The following XML attributes are specified for the Parameter element:
 
 [cols="1,4"]
